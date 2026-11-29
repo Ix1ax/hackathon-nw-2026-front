@@ -33,7 +33,7 @@ const resolveNotice = ({
     return {
       tone: 'error',
       icon: TriangleAlert,
-      text: 'Сервер симуляции недоступен: эксперимент не создан, параметры планет показаны офлайн',
+      text: 'Движок симуляции недоступен. Показаны справочные параметры планет',
     };
   }
   if (worldsLoading) {
@@ -49,14 +49,14 @@ const resolveNotice = ({
       tone: 'info',
       icon: Loader2,
       spin: true,
-      text: 'Создаём эксперимент на сервере…',
+      text: 'Создаём эксперимент…',
     };
   }
   if (streamStatus === 'failed') {
     return {
       tone: 'error',
       icon: PlugZap,
-      text: 'Нет связи с сервером. Обновите страницу или сбросьте эксперимент',
+      text: 'Не удалось получить состояние. Обновите страницу или сбросьте эксперимент',
     };
   }
   if (streamStatus === 'reconnecting') {

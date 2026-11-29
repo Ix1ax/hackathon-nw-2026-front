@@ -1,77 +1,53 @@
-name: Deploy Frontend
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-env:
-  REGISTRY: ghcr.io
-  FRONTEND_IMAGE: ghcr.io/todd-h0ward/hackathon-nw-2026/frontend
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  # ──────────────────────────────────────────────
-  # Frontend: Build → Docker Image → Push GHCR
-  # ──────────────────────────────────────────────
-  frontend-build:
+  deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          version: 10.26.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          repository: Ix1ax/nwstep-2026-backend
+          ref: 0d087f2ccd5e6447606c281687a3e8e217f89064
+          path: .engine-source
+          persist-credentials: false
+      - uses: actions/setup-go@v5
         with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build frontend
-        run: pnpm run build
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+          go-version-file: .engine-source/go.mod
+          cache-dependency-path: .engine-source/go.sum
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+          node-version: 24
+          cache: pnpm
+      - uses: actions/configure-pages@v5
+        id: pages
         with:
-          context: .
-          push: true
-          tags: |
-            ${{ env.FRONTEND_IMAGE }}:latest
-            ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
-
-  # ──────────────────────────────────────────────
-  # Frontend: Deploy to VPS via SSH
-  # ──────────────────────────────────────────────
-  frontend-deploy:
-    needs: frontend-build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to VPS
-        uses: appleboy/ssh-action@v1
+          enablement: true
+      - run: node browser-engine/build.mjs .engine-source
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build --base "${{ steps.pages.outputs.base_path }}/"
+        env:
+          VITE_XENOCHOICE_LOCAL: 'true'
+      - uses: actions/upload-pages-artifact@v3
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            mkdir -p /opt/nwstep/frontend
-            cd /opt/nwstep/frontend
-            docker pull ${{ env.FRONTEND_IMAGE }}:latest
-            docker stop nwstep-frontend || true
-            docker rm nwstep-frontend || true
-            docker run -d --name nwstep-frontend -p 80:80 --add-host=host.docker.internal:host-gateway --restart always ${{ env.FRONTEND_IMAGE }}:latest
-            docker image prune -f
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deploy

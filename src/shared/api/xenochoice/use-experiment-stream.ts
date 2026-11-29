@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { xenochoiceWsUrl } from './client';
+import { usesBrowserEngine, xenochoiceWsUrl } from './client';
+import { getExperimentState } from './endpoints';
 import type { StateSnapshot, StreamMessage } from './types';
 
 /** Cap on how often buffered WS pushes are applied to React state (10 Hz). */
@@ -72,6 +73,37 @@ export const useExperimentStream = (
     if (!experimentId || !enabled) {
       setStatus('idle');
       return;
+    }
+
+    if (usesBrowserEngine) {
+      let stopped = false;
+      let timer: ReturnType<typeof setTimeout>;
+      let delay = FLUSH_MS;
+      setStatus('connecting');
+
+      const poll = async () => {
+        try {
+          const snapshot = await getExperimentState(experimentId);
+          if (stopped) return;
+          onSnapshotRef.current(snapshot, experimentId);
+          setStatus('open');
+          delay = FLUSH_MS;
+        } catch {
+          if (stopped) return;
+          setStatus('reconnecting');
+          delay = Math.min(
+            Math.max(RECONNECT_BASE_MS, delay * 2),
+            RECONNECT_MAX_MS,
+          );
+        }
+        timer = setTimeout(poll, delay);
+      };
+
+      void poll();
+      return () => {
+        stopped = true;
+        clearTimeout(timer);
+      };
     }
 
     let socket: WebSocket | null = null;

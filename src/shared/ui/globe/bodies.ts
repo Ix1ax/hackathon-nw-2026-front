@@ -14,7 +14,7 @@ export type GlobeMaps = {
   color: string;
 };
 
-const ASSET = '/images/globe';
+const ASSET = `${import.meta.env.BASE_URL}images/globe`;
 
 export const GLOBE_MAPS: Record<GlobeBodyId, GlobeMaps> = {
   earth: { color: `${ASSET}/earth_color.jpg` },

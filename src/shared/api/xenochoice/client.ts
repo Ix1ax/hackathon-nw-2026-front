@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+import { browserAdapter } from './browser-adapter';
+
 /**
  * Dedicated client for the XenoChoice Sandbox API. Unlike `shared/api/api.ts`,
  * this backend speaks camelCase on the wire in both directions (`worldId`,
@@ -7,6 +9,8 @@ import axios from 'axios';
  * interceptors the generic `API` client applies.
  */
 const DEFAULT_BASE_URL = '/api/v2';
+export const usesBrowserEngine =
+  import.meta.env.VITE_XENOCHOICE_LOCAL === 'true';
 
 export const XENOCHOICE_BASE_URL =
   import.meta.env.VITE_XENOCHOICE_API_URL || DEFAULT_BASE_URL;
@@ -29,6 +33,7 @@ export const xenochoiceWsUrl = (path: string) => {
 export const xenoApi = axios.create({
   baseURL: XENOCHOICE_BASE_URL,
   timeout: REQUEST_TIMEOUT_MS,
+  ...(usesBrowserEngine ? { adapter: browserAdapter } : {}),
 });
 
 type ApiErrorBody = { error?: { message?: string; code?: string } };

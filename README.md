@@ -59,3 +59,24 @@ pnpm build
 ```
 
 Сборка тяжелее из‑за 3D. `nginx.conf` проксирует `/api/` и WebSocket на backend :8080, клиентские маршруты — через `index.html`. Переменные `VITE_*` вшиваются на этапе сборки.
+
+## Статическая версия на GitHub Pages
+
+В опубликованной версии Go-движок XenoChoice работает в Web Worker через WebAssembly.
+Эксперименты хранятся в памяти вкладки. Перед перезагрузкой страницы экспортируйте
+запись в JSON, чтобы потом восстановить опыт через импорт.
+
+Для локальной проверки статической версии нужен Node.js 24, pnpm и Go. Передайте
+скрипту сборки путь к локальной копии бэкенда. Точная ревизия указана в workflow
+публикации. Скрипт добавит каталог `cmd/browser` и отдельные файлы модуля в эту копию.
+
+```sh
+node browser-engine/build.mjs ../nwstep-2026-backend
+pnpm install --frozen-lockfile
+VITE_XENOCHOICE_LOCAL=true pnpm build
+pnpm preview
+```
+
+В PowerShell задайте переменную строкой `$env:VITE_XENOCHOICE_LOCAL = 'true'`
+перед запуском `pnpm build`. Для публикации источник GitHub Pages должен быть
+выставлен на GitHub Actions.

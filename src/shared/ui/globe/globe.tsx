@@ -31,7 +31,7 @@ export interface GlobeProps {
   liveConfigRef?: RefObject<GlobeConfig>;
 }
 
-const DEFAULT_COLOR = '/images/globe/earth_color.jpg';
+const DEFAULT_COLOR = `${import.meta.env.BASE_URL}images/globe/earth_color.jpg`;
 
 export const Globe = ({
   config = GLOBE_DEFAULTS,

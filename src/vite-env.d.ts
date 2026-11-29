@@ -8,6 +8,7 @@ declare global {
   interface ImportMetaEnv {
     readonly VITE_API_URL?: string;
     readonly VITE_XENOCHOICE_API_URL?: string;
+    readonly VITE_XENOCHOICE_LOCAL?: string;
   }
 
   interface ImportMeta {
