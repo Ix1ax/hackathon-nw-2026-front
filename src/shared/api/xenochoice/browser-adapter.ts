@@ -19,7 +19,7 @@ function startEngine() {
       reject(new Error(error));
       for (const [id, finish] of pending) finish({ id, error });
     };
-    const startup = setTimeout(() => fail('превышено время загрузки'), 30_000);
+    const startup = setTimeout(() => fail('превышено время загрузки'), 90_000);
     worker.onerror = (event) => fail(event.message);
     worker.onmessage = ({
       data,

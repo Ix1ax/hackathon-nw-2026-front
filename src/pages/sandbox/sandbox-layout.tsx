@@ -219,6 +219,7 @@ const SandboxShell = () => {
           streamStatus={streamStatus}
           worldsLoading={worlds.isLoading}
           worldsError={worlds.isError}
+          worldsErrorMessage={worlds.error?.message}
         />
         <div className="min-h-0 flex-1 overflow-y-auto">
           {world ? <Outlet /> : null}

@@ -8,6 +8,7 @@ interface LabStatusProps {
   streamStatus: StreamStatus;
   worldsLoading: boolean;
   worldsError: boolean;
+  worldsErrorMessage?: string;
 }
 
 type Notice = {
@@ -28,12 +29,13 @@ const resolveNotice = ({
   streamStatus,
   worldsLoading,
   worldsError,
+  worldsErrorMessage,
 }: LabStatusProps): Notice | null => {
   if (worldsError) {
     return {
       tone: 'error',
       icon: TriangleAlert,
-      text: 'Движок симуляции недоступен. Показаны справочные параметры планет',
+      text: worldsErrorMessage || 'Движок симуляции недоступен. Показаны справочные параметры планет',
     };
   }
   if (worldsLoading) {

@@ -17,6 +17,7 @@ export type WorldCatalogState = {
   available: WorldInfo[];
   isLoading: boolean;
   isError: boolean;
+  error: Error | null;
   isSuccess: boolean;
 };
 
@@ -35,6 +36,7 @@ export const useWorldCatalog = (): WorldCatalogState => {
     available,
     isLoading: query.isLoading,
     isError: query.isError,
+    error: query.error,
     isSuccess: query.isSuccess,
   };
 };

@@ -24,4 +24,5 @@ dist-ssr
 *.sw?
 .env
 /public/engine/lab.wasm
+/public/engine/lab.wasm.gz
 /public/engine/wasm_exec.js

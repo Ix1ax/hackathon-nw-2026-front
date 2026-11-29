@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 if (!process.argv[2]) throw new Error('Pass the path to a checkout of nwstep-2026-backend');
 const backend = resolve(process.argv[2]);
@@ -23,3 +24,6 @@ go(['mod', 'edit', '-modfile=browser.mod', '-replace=github.com/valyala/tcpliste
 go(['build', '-modfile=browser.mod', '-trimpath', '-o', resolve(output, 'lab.wasm'), './cmd/browser'],
   { ...process.env, GOOS: 'js', GOARCH: 'wasm' });
 copyFileSync(resolve(go(['env', 'GOROOT']), 'lib/wasm/wasm_exec.js'), resolve(output, 'wasm_exec.js'));
+const wasm = resolve(output, 'lab.wasm');
+writeFileSync(resolve(output, 'lab.wasm.gz'), gzipSync(readFileSync(wasm), { level: 9 }));
+rmSync(wasm);
