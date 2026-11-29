@@ -46,6 +46,7 @@ jobs:
       - run: pnpm build --base "${{ steps.pages.outputs.base_path }}/"
         env:
           VITE_XENOCHOICE_LOCAL: 'true'
+          VITE_ENGINE_REVISION: ${{ github.sha }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

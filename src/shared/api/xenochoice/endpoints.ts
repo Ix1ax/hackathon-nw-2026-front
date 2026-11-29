@@ -1,4 +1,5 @@
-import { xenoApi } from './client';
+import { engineAsset } from './browser-adapter';
+import { usesBrowserEngine, xenoApi } from './client';
 import type {
   ApiResponse,
   CommandRequest,
@@ -23,7 +24,12 @@ async function unwrap<T>(promise: Promise<{ data: ApiResponse<T> }>) {
   return body.data;
 }
 
-export const getWorlds = () => unwrap<World[]>(xenoApi.get('/worlds'));
+export const getWorlds = async (): Promise<World[]> => {
+  if (!usesBrowserEngine) return unwrap<World[]>(xenoApi.get('/worlds'));
+  const response = await fetch(engineAsset('worlds.json'));
+  if (!response.ok) throw new Error('Не удалось загрузить справочник планет');
+  return response.json();
+};
 
 export const createExperiment = (request: CreateExperimentRequest) =>
   unwrap<Experiment>(xenoApi.post('/experiments', request));

@@ -25,4 +25,5 @@ dist-ssr
 .env
 /public/engine/lab.wasm
 /public/engine/lab.wasm.gz
+/public/engine/worlds.json
 /public/engine/wasm_exec.js

@@ -9,6 +9,7 @@ declare global {
     readonly VITE_API_URL?: string;
     readonly VITE_XENOCHOICE_API_URL?: string;
     readonly VITE_XENOCHOICE_LOCAL?: string;
+    readonly VITE_ENGINE_REVISION?: string;
   }
 
   interface ImportMeta {

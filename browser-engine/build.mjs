@@ -14,6 +14,10 @@ const go = (args, env = process.env) =>
     .toString().trim();
 mkdirSync(command, { recursive: true });
 mkdirSync(output, { recursive: true });
+const catalogCommand = resolve(backend, 'cmd/browser-worlds');
+mkdirSync(catalogCommand, { recursive: true });
+copyFileSync(resolve(here, 'worlds.go'), resolve(catalogCommand, 'main.go'));
+writeFileSync(resolve(output, 'worlds.json'), go(['run', './cmd/browser-worlds']));
 copyFileSync(resolve(here, 'main.go'), resolve(command, 'main.go'));
 cpSync(resolve(here, 'tcplisten'), resolve(command, 'tcplisten'), { recursive: true });
 

@@ -1,5 +1,6 @@
 async function start() {
-  importScripts('wasm_exec.js');
+  const revision = self.location.search;
+  importScripts(`wasm_exec.js${revision}`);
   const go = new Go();
   let output = '';
   const write = globalThis.fs.writeSync;
@@ -7,7 +8,7 @@ async function start() {
     output = (output + new TextDecoder().decode(bytes)).slice(-4096);
     return write(fd, bytes);
   };
-  const response = await fetch('lab.wasm.gz');
+  const response = await fetch(`lab.wasm.gz${revision}`);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const bytes = await response.arrayBuffer();
   const wasm = new Uint8Array(bytes)[0] === 0x1f

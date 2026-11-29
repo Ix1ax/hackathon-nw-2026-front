@@ -8,9 +8,14 @@ let nextId = 0;
 let engine: Promise<Worker> | undefined;
 const pending = new Map<number, (reply: Reply) => void>();
 
+export function engineAsset(name: string) {
+  const revision = import.meta.env.VITE_ENGINE_REVISION;
+  return `${import.meta.env.BASE_URL}engine/${name}${revision ? `?v=${revision}` : ''}`;
+}
+
 function startEngine() {
   return new Promise<Worker>((resolve, reject) => {
-    const worker = new Worker(`${import.meta.env.BASE_URL}engine/worker.js`);
+    const worker = new Worker(engineAsset('worker.js'));
     const fail = (reason: string) => {
       clearTimeout(startup);
       worker.terminate();
