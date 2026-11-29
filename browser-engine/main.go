@@ -19,7 +19,7 @@ func main() {
 	xeno.NewModule(zerolog.Nop()).RegisterV2(app.Group("/api/v2"))
 
 	request := js.FuncOf(func(_ js.Value, args []js.Value) any {
-		message := args[0]
+		message := args[0].Get("data")
 		go func() {
 			result := map[string]any{"id": message.Get("id").Int()}
 			status, body, err := dispatch(app, message)
